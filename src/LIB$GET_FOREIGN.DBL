@@ -54,6 +54,7 @@ subroutine LIB$GET_FOREIGN
 	optional in  propmt,					a
 .ifdef dblnet
 	out ^ref(resultant_length),	short
+	inout ^ref(flags),		int
 .else
 	optional out ^ref(resultant_length),	short
 	optional inout ^ref(flags),		int
@@ -101,6 +102,10 @@ proc
 	if ^passed(resultant_length)
 .endc
 	resultant_length = %trimz(tmpvar(pos,^size(tmpvar)))
+.ifndef dblnet
+	if ^passed(flags)
+.endc
+	flags = 1
     
 	xreturn
 	

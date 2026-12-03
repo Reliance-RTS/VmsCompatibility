@@ -63,7 +63,7 @@ function LIB$SPAWN		    ,^val
 	optional in  %ref(flags)    ,int			;NOT APPLICABLE
 	optional in  processName    ,a			;NOT APPLICABLE
 	optional out %ref(processID) ,int			;NOT APPLICABLE
-	%val(lStatus)			,D_ADDR			
+	optional %val(lStatus)		,D_ADDR			
 	optional in  %ref(flagNum)	,byte			;NOT APPLICABLE
 	optional in  ^val(astadr)	,D_ADDR			;NOT APPLICABLE		;procedure value? } this was declared as i in the VMSSystem stub
 	optional in  astparm		,n			;NOT APPLICABLE
