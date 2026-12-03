@@ -55,7 +55,7 @@
 ;;; <param name="cliSpec"></param>
 ;;; <param name="tableSpec"></param>
 ;;; <returns></returns>
-function LIB$SPAWN		    ,^val
+subroutine LIB$SPAWN
 	optional in  commandString	,a
 	optional in  inputFile      ,a			;NOT APPLICABLE
 	optional in  outputFile     ,a			;NOT APPLICABLE
@@ -100,8 +100,11 @@ proc
 		; lstatus is the address of a variable of size D_ADDR 
 		^m(mystr.myaddr,hand) = retsts
 	end
+	xreturn SS$_NORMAL
+.else
+	xreturn
 .endc
-	freturn SS$_NORMAL
-endfunction
+
+endsubroutine
 
 					
