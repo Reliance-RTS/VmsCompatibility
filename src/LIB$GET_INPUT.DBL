@@ -1,0 +1,33 @@
+;;; <summary>
+function lib$get_input,^val
+	mismatch req out arg,	a
+	req in prompt,	a
+.ifdef dblnet
+	optional out unused,n
+.else
+	opt out ^ref(resultlen)	,short
+.endc
+	record
+	mychan,	int
+	mybuf,	a16384
+	myrdlen,int
+proc
+	clear mychan,myrdlen
+	on error passback
+	open(mychan,o,'tt:')
+	display(mychan,prompt)
+	reads(mychan,mybuf)
+	myrdlen = %rdlen(mychan)
+passback,
+	off error
+	if (mychan) close mychan
+	if myrdlen then
+	    arg = prompt(1,myrdlen)
+	else
+	    clear arg
+.ifndef dblnet
+	if %passed(resultlen)
+		resultlen = myrdlen
+.endc
+	freturn 0
+endfunction

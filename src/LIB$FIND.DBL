@@ -1,0 +1,127 @@
+;;; <summary>
+;;;
+;;; </summary>
+;;; <param name="filespec"></param>
+;;; <param name="outspec"></param>
+;;; <param name="conext"></param>
+;;; <param name="defaultspec"></param>
+;;; <param name="relatedspec"></param>
+;;; <param name="status"></param>
+;;; <param name="flags"></param>
+;;; <returns></returns>
+function LIB$FIND_FILE                  ,^val
+    required in    p_filespec             ,a			; ignored on 2nd and subsequent calls with context
+    required inout outspec              ,a
+    required inout ^ref(context)         ,int
+    optional in    defaultspec          ,a
+.ifndef dblnet
+    optional in    relatedspec          ,a
+    optional out   ^ref(status)         ,int
+    optional in    ^ref(flags)          ,int
+.endc
+	static record
+	mychan, short
+	version,int
+	cnt,	int
+	filespec,	a255
+	dev,	a255
+	dir,	a255
+	name,	a255
+	ext,	a255
+	trans,	a255
+	test,	a255
+		.include "$RMSDEF.DBL" library "DBLSTARLET"
+.ifdef D_UNIX
+.define DIRDELIM '/'
+.else
+.define DIRDELIM '\'
+.endc
+proc
+	clear outspec
+	if (context.eq.-1)	; already returned from single spec
+		goto nmf
+	if context && context.ne.mychan goto NMF
+	if (context.gt.0) goto wildcar
+	filespec = p_filespec
+	xcall instr(1,filespec,';',version)		; vms version specifications have to be culled
+	if (version)
+	    clear filespec(version,^size(filespec))
+	xcall parse(filespec,1,,dev,dir,name,ext)
+	if ((!dev || !dir) && ^passed(defaultspec) && defaultspec)
+	begin
+		filespec = defaultspec
+		if (!%instr(1,defaultspec,':'))
+		begin
+			xcall getlog(defaultspec,filespec,cnt)
+			if (!cnt)
+				filespec = defaultspec
+		end
+		if filespec(%trim(defaultspec):1).ne.DIRDELIM
+		    filespec(%trim(defaultspec)+1:1) = DIRDELIM
+		filespec = %atrim(filespec)+%atrim(name)+%atrim(ext)		
+	end
+
+	if %instr(1,filespec,"*") .or.%instr(1,filespec,"%")
+		goto wildcar
+	context = -1
+	open(mychan=0,i,filespec) [ERR=NMF]
+	xcall filnm(mychan,outspec)
+	close mychan
+	freturn RMS$_NORMAL
+NMFC,	context = -1
+NMF,	freturn RMS$_NMF
+
+wildcar,
+	if context goto readwild
+	;replace % with correct file card character
+	clear mychan
+	while cnt = %instr(1,filespec,'%')
+		filespec(cnt:1) = "?"
+.ifdef D_GUI
+	cnt = %instr(1,dev,':')
+		; cant use TEMP: to dir command
+	xcall getlog(cnt ? dev(1,cnt-1) : dev,trans,cnt)
+	if !cnt then
+		trans = dev
+	else
+	begin
+		if trans(%trim(trans):1).ne. DIRDELIM
+			trans(%trim(trans)+1:1) = DIRDELIM
+	end
+	test = %atrim(trans) + %atrim(DIR) + %atrim(name)+%atrim(ext)
+	open(mychan,i,'|cmd /c dir/b "'+%atrim(trans) + %atrim(DIR) + %atrim(name)+%atrim(ext) + '"') [ERR=NMFC]
+.else
+	; cant use TEMP: to dir command
+	xcall getlog(dev,trans,cnt)
+	if !cnt
+		trans = dev
+	test = %atrim(trans) + %atrim(DIR) + %atrim(name)+%atrim(ext)
+	open(mychan,i,'|ls -1 '+%atrim(trans) + %atrim(DIR) + %atrim(name)+%atrim(ext)) [ERR=NMFC]
+.endc
+	context = mychan
+readwild,
+	reads(mychan, filespec,eof)
+.ifdef D_GUI
+	outspec = %atrim(trans)+%atrim(dir)+filespec
+.else
+	outspec = filename
+.endc
+	freturn RMS$_NORMAL
+eof,	freturn RMS$_NMF
+endfunction
+
+;;; <summary>
+;;;
+;;; </summary>
+;;; <param name="Context"></param>
+;;; <returns></returns>
+function LIB$FIND_FILE_END              ,^val
+    required in ^ref(Context)           ,Int
+proc
+	; no need unless we have some conext returned from lib$fine_file
+	if (context > 0)
+		close context
+	freturn 0
+endfunction
+
+

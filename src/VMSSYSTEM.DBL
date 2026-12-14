@@ -240,63 +240,6 @@ endfunction
 ;;; <summary>
 ;;;
 ;;; </summary>
-;;; <param name="filespec"></param>
-;;; <param name="outspec"></param>
-;;; <param name="conext"></param>
-;;; <param name="defaultspec"></param>
-;;; <param name="relatedspec"></param>
-;;; <param name="status"></param>
-;;; <param name="flags"></param>
-;;; <returns></returns>
-function LIB$FIND_FILE                  ,^val
-    required in    filespec             ,a
-    required inout outspec              ,a
-    required inout ^ref(context)         ,int
-.ifndef dblnet
-    optional in    defaultspec          ,a
-    optional in    relatedspec          ,a
-    optional out   ^ref(status)         ,int
-    optional in    ^ref(flags)          ,int
-.endc
-	record
-		mychan, i2
-        .include "$RMSDEF.DBL" library "DBLSTARLET"
-proc
-.ifndef DBLNET
-	context = -1
-.endc   
-	if %instr(1,filespec,"*") .or.%instr(1,filespec,"%")
-	;
-	; nb needs to handle %%%%% that vms allows but windows and unix do not
-		throw new ApplicationException("Not implemented!")
-	open(mychan=0,i,filespec) [ERR=notfound]
-    xcall filnm(mychan,outspec)
-    close mychan
-    freturn RMS$_NORMAL
-notfound, 
-.ifndef DBLNET	
-	context=0
-.endc
-	freturn 0
-endfunction
-
-;;; <summary>
-;;;
-;;; </summary>
-;;; <param name="Context"></param>
-;;; <returns></returns>
-function LIB$FIND_FILE_END              ,^val
-    required in ^ref(Context)           ,Int
-proc
-	; no need unless we have some conext returned from 
-	if (context > 0)
-        throw new ApplicationException("Not implemented!")
-    freturn 0
-endfunction
-
-;;; <summary>
-;;;
-;;; </summary>
 ;;; <param name="filename"></param>
 ;;; <param name="symbol"></param>
 ;;; <param name="Value"></param>
@@ -468,39 +411,7 @@ endfunction
 
 ;LIB$GET_FULLNAME_OFFSET
 ;LIB$GET_HOSTNAME
-;;; <summary>
-function lib$get_input,^val
-	mismatch req out arg,	a
-	req in prompt,	a
-.ifdef dblnet
-	optional out unused,A
-.else
-	opt out ^ref(resultlen)	,short
-.endc
-	record
-	mychan,	int
-	mybuf,	a16384
-	myrdlen,int
-proc
-	clear mychan,myrdlen
-	on error passback
-	open(mychan,o,'tt:')
-	display(mychan,prompt)
-	reads(mychan,mybuf)
-	myrdlen = %rdlen(mychan)
-passback,
-	off error
-	if (mychan) close mychan
-	if myrdlen then
-	    arg = prompt(1,myrdlen)
-	else
-	    clear arg
-.ifndef dblnet
-	if %passed(resultlen)
-		resultlen = myrdlen
-.endc
-	freturn 0
-endfunction
+
 ;LIB$GET_INPUT
 ;LIB$GET_INVO_CONTEXT
 ;LIB$GET_INVO_HANDLE
@@ -600,7 +511,6 @@ function LIB$MATCHC                     ,^val
     required in substring               ,a
     required in source                  ,a
 proc
-    throw new ApplicationException("Not implemented!")
     freturn %instr(1,source,substring)
 endfunction
 

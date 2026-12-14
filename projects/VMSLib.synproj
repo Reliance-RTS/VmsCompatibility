@@ -326,9 +326,6 @@
     <Compile Include="..\src\FDL%24CREATE.DBL">
       <Link>FDL$CREATE.DBL</Link>
     </Compile>
-    <Compile Include="..\src\FindFileList.dbl">
-      <Link>FindFileList.dbl</Link>
-    </Compile>
     <Compile Include="..\src\GETCM.DBL">
       <Link>GETCM.DBL</Link>
     </Compile>
@@ -368,6 +365,9 @@
     <Compile Include="..\src\LIB%24DO_COMMAND.DBL">
       <Link>LIB$DO_COMMAND.DBL</Link>
     </Compile>
+    <Compile Include="..\src\LIB%24FIND.DBL">
+      <Link>LIB$FIND.DBL</Link>
+    </Compile>
     <Compile Include="..\src\LIB%24GETJPI.dbl">
       <Link>LIB$GETJPI.dbl</Link>
     </Compile>
@@ -376,6 +376,9 @@
     </Compile>
     <Compile Include="..\src\LIB%24GET_FOREIGN.DBL">
       <Link>LIB$GET_FOREIGN.DBL</Link>
+    </Compile>
+    <Compile Include="..\src\LIB%24GET_INPUT.DBL">
+      <Link>LIB$GET_INPUT.DBL</Link>
     </Compile>
     <Compile Include="..\src\LIB%24GET_LOGICAL.DBL">
       <Link>LIB$GET_LOGICAL.DBL</Link>

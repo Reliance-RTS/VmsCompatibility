@@ -1,0 +1,59 @@
+record
+output,	a80
+record
+context,	int
+status,	int
+external function
+lib$find_file,	^val
+lib$find_file_end,	^val
+.include "DBLSTARLET:$RMSDEF.DBL"
+
+proc
+	open(1,o,'tt:')
+	open(2,O:S,"TEMP:t.dbl")
+	close 2
+	open(2,O:S,"TEMP:t2.dbl")
+	close 2
+	; test wildcard file name
+	status = %lib$find_file("TEMP:*.DBL",output,^ref(context))
+	if status.ne.RMS$_NORMAL 
+		writes(1,"unexpected status not normal")
+	writes(1,%atrim(output))
+	status = %lib$find_file("TEMP:*.DBL",output,^ref(context))
+	if status.ne.RMS$_NORMAL writes(1,"unexpected status not normal")
+	writes(1,%atrim(output))
+	status = %lib$find_file("TEMP:*.DBL",output,^ref(context))
+	if status.eq.RMS$_NORMAL
+	begin
+		writes(1,"unexpected status normal")
+		writes(1,%atrim(output))
+	end
+	(void)%lib$find_file_end(^ref(context))
+	clear context
+	status = %lib$find_file("t3.DBL",output,^ref(context))
+
+	if status.eq.RMS$_NORMAL
+	begin
+		writes(1,"unexpected status normal")
+		writes(1,%atrim(output))
+	end
+	(void)%lib$find_file_end(^ref(context))
+	clear context
+	;
+	; ok test explicit file name
+	open(2,o,'t3.dbl')
+	close 2
+	status = %lib$find_file("t3.DBL",output,^ref(context))
+	writes(1,%atrim(output))
+	if status.ne.RMS$_NORMAL writes(1,"unexpected statusnormal")
+	status = %lib$find_file("T3.DBL",output,^ref(context))
+	if status.eq.RMS$_NORMAL
+	begin
+		writes(1,"unexpected status normal")
+		writes(1,%atrim(output))
+	end
+	(void)%lib$find_file_end(^ref(context))
+	xcall delet("TEMP:t1.dbl")
+	xcall delet("TEMP:t2.dbl")
+	xcall delet("t3.dbl")
+
