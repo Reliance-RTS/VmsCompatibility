@@ -29,7 +29,7 @@ function LIB$FIND_FILE                  ,^val
 	name,	a255
 	ext,	a255
 	trans,	a255
-	test,	a255
+;	test,	a255
 		.include "$RMSDEF.DBL" library "DBLSTARLET"
 .ifdef D_UNIX
 .define DIRDELIM '/'
@@ -56,9 +56,11 @@ proc
 			if (!cnt)
 				filespec = defaultspec
 		end
-		if filespec(%trim(defaultspec):1).ne.DIRDELIM
+		if filespec(%trim(defaultspec):1).ne.DIRDELIM && filespec(%trim(defaultspec):1) .ne.":"
 		    filespec(%trim(defaultspec)+1:1) = DIRDELIM
-		filespec = %atrim(filespec)+%atrim(name)+%atrim(ext)		
+		filespec = %atrim(filespec)+%atrim(name)+%atrim(ext)	
+		xcall parse(filespec,1,,dev,dir,name,ext)
+		
 	end
 
 	if %instr(1,filespec,"*") .or.%instr(1,filespec,"%")
@@ -88,7 +90,7 @@ wildcar,
 		if trans(%trim(trans):1).ne. DIRDELIM
 			trans(%trim(trans)+1:1) = DIRDELIM
 	end
-	test = %atrim(trans) + %atrim(DIR) + %atrim(name)+%atrim(ext)
+;	test = %atrim(trans) + %atrim(DIR) + %atrim(name)+%atrim(ext)
 	open(mychan,i,'|cmd /c dir/b "'+%atrim(trans) + %atrim(DIR) + %atrim(name)+%atrim(ext) + '"') [ERR=NMFC]
 .else
 	; cant use TEMP: to dir command

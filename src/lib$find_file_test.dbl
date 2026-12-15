@@ -30,6 +30,13 @@ proc
 	end
 	(void)%lib$find_file_end(^ref(context))
 	clear context
+	; default file spec
+	status = %lib$find_file("*.DBL",output,^ref(context),"TEMP:")
+	if status.ne.RMS$_NORMAL 
+		writes(1,"unexpected status not normal")
+	writes(1,%atrim(output))
+	(void)%lib$find_file_end(^ref(context))
+	clear context
 	status = %lib$find_file("t3.DBL",output,^ref(context))
 
 	if status.eq.RMS$_NORMAL
